@@ -1,4 +1,6 @@
-report/** linguist-documentation
-03_PCB_Design/** linguist-vendored
-02_Libraries/** linguist-vendored
-04_Outputs/** linguist-generated
+report/** linguist-documentation linguist-detectable=false
+*.tex linguist-documentation linguist-detectable=false
+03_PCB_Design/** linguist-vendored linguist-detectable=false
+02_Libraries/** linguist-vendored linguist-detectable=false
+04_Outputs/** linguist-generated linguist-detectable=false
+*.html linguist-vendored linguist-detectable=false
