@@ -1,0 +1,9 @@
+DRC Rules Export File for PCB: E:\BLE_Env_Node_nRF54L15\03_PCB_Design\Main_PCB.PcbDoc
+RuleKind=Width|RuleName=Width_PWR|Scope=Board|Minimum=9.84
+RuleKind=Width|RuleName=Width_RF|Scope=Board|Minimum=7.87
+RuleKind=Width|RuleName=Width|Scope=Board|Minimum=5.91
+RuleKind=MinimumAnnularRing|RuleName=MinimumAnnularRing|Scope=Board|Minimum=1.97
+RuleKind=Clearance|RuleName=Clearance_RF_CPWG|Scope=Board|Minimum=7.87
+RuleKind=SolderMaskExpansion|RuleName=SolderMaskExpansion|Scope=Board|Minimum=1.97
+RuleKind=Clearance|RuleName=Clearance|Scope=Board|Minimum=5.91
+RuleKind=ShortCircuit|RuleName=ShortCircuit|Scope=Board|Allowed=0

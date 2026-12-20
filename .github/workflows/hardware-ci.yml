@@ -1,0 +1,32 @@
+name: Hardware, RF Impedance & DFM Verification
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  rf-and-dfm-audit:
+    name: 2D FDM CPWG Impedance, Power Budget & Gerber Audit
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Scientific Computing Dependencies (NumPy & SciPy)
+        run: pip install numpy scipy
+
+      - name: Verify 2.4 GHz 50-Ohm CPWG Feedline via 2D FDM Laplace Solver
+        run: python tools/rf_cpwg_verifier.py --width 0.77 --gap 0.20 --verify
+
+      - name: Verify CR2032 Multi-Year Coin-Cell Power Budget
+        run: python tools/cr2032_power_budget.py --verify
+
+      - name: Audit RS-274X Gerber, NC Drill, Pick-and-Place & BOM Deliverables
+        run: python tools/dfm_gerber_audit.py --verify

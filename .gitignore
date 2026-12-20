@@ -1,0 +1,26 @@
+# Altium Designer temporary, history & preview files
+**/History/
+**/__Previews/
+**/Project Logs*/
+*.SchDocPreview
+*.PcbDocPreview
+*.Dat
+*.Cam
+~$*
+
+# LaTeX build intermediates (keep compiled .pdf)
+*.aux
+*.fdb_latexmk
+*.fls
+*.log
+*.out
+*.synctex.gz
+*.toc
+*.bbl
+*.blg
+
+# Python & Zephyr build caches
+__pycache__/
+*.py[cod]
+.venv/
+firmware/build/

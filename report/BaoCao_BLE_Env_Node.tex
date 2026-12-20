@@ -1,0 +1,740 @@
+% =====================================================================
+%  BÁO CÁO KỸ THUẬT: THIẾT KẾ SCHEMATIC VÀ LAYOUT PCB
+%  NODE CẢM BIẾN MÔI TRƯỜNG BLE DÙNG nRF54L15
+%  Biên dịch: XeLaTeX hoặc LuaLaTeX (khuyến nghị), hoặc pdfLaTeX (T5 + vietnamese)
+% =====================================================================
+\documentclass[12pt,a4paper]{article}
+
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T5]{fontenc}
+  \usepackage[utf8]{inputenc}
+  \usepackage[vietnamese]{babel}
+\else
+  \usepackage{fontspec}
+  \setmainfont{Latin Modern Roman}
+  \setsansfont{Latin Modern Sans}
+  \setmonofont{Latin Modern Mono}
+  \AtBeginDocument{%
+    \renewcommand{\contentsname}{Mục lục}%
+    \renewcommand{\figurename}{Hình}%
+    \renewcommand{\tablename}{Bảng}%
+    \renewcommand{\refname}{Tài liệu tham khảo}}
+\fi
+
+\usepackage[a4paper,left=2.5cm,right=2.5cm,top=2.5cm,bottom=2.5cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage[table]{xcolor}
+\usepackage{booktabs,array,tabularx,longtable,multirow}
+\usepackage{caption}
+\usepackage{float}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage{setspace}
+\usepackage{pdflscape}
+\usepackage{siunitx}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc,shapes.geometric,fit}
+\usepackage[most]{tcolorbox}
+\usepackage[hypertexnames=false,colorlinks=true,linkcolor=blue!60!black,urlcolor=blue!60!black,citecolor=blue!60!black]{hyperref}
+
+\sisetup{output-decimal-marker={,},input-decimal-markers={,.},group-separator={\,},range-phrase={ đến },range-units=single}
+\setlist{itemsep=2pt,topsep=4pt,parsep=0pt}
+\setstretch{1.12}
+\emergencystretch=3em
+\setlength{\headheight}{15pt}
+\captionsetup{font=small,labelfont=bf,skip=6pt}
+\renewcommand{\arraystretch}{1.18}
+
+% ---------------------------------------------------------------------
+%  THÔNG TIN BÌA (sửa tại đây)
+% ---------------------------------------------------------------------
+\newcommand{\MonHoc}{MẠCH ĐIỆN -- ĐIỆN TỬ}
+\newcommand{\MaMon}{CO2103}
+\newcommand{\HocKy}{Học kỳ 1, Năm học 2026--2027}
+\newcommand{\GVHD}{Nguyễn Văn Hiếu}
+\newcommand{\SV}{Phạm Đỗ Hồng Phúc}
+\newcommand{\MSSV}{2510359}
+\newcommand{\LopNhom}{L02}
+\newcommand{\NgayBC}{29/11/2026}
+
+\definecolor{BKBlue}{RGB}{0,0,190}
+\definecolor{BKNavy}{RGB}{5,45,140}
+\definecolor{BoxFill}{RGB}{238,238,252}
+
+% Chỗ cần điền thêm / chèn hình (hiển thị đỏ để không bỏ sót)
+\newcommand{\cannhap}[1]{\textcolor{red}{\textbf{[#1]}}}
+\newcommand{\hinhtuychon}[3]{%
+  \IfFileExists{#1}{\includegraphics[width=#2]{#1}}{%
+  \fcolorbox{red}{red!4}{\parbox{#2}{\centering\vspace{1.6cm}\textcolor{red}{\textbf{[CHÈN ẢNH: #3]}}\vspace{1.6cm}}}}}
+
+% Đơn vị tiện dụng
+\newcommand{\ohmv}[1]{\SI{#1}{\ohm}}
+
+% ---------------------------------------------------------------------
+%  Đầu trang / chân trang
+% ---------------------------------------------------------------------
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small \MaMon{} -- Thiết kế PCB node cảm biến BLE nRF54L15}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\begin{document}
+
+% =====================================================================
+%  BÌA
+% =====================================================================
+\begin{titlepage}
+\thispagestyle{empty}
+\begin{tikzpicture}[remember picture,overlay]
+  \draw[BKBlue,line width=2.4pt]
+    ([xshift=1.5cm,yshift=-1.5cm]current page.north west) rectangle
+    ([xshift=-1.5cm,yshift=1.5cm]current page.south east);
+  \draw[BKBlue,line width=0.5pt]
+    ([xshift=1.72cm,yshift=-1.72cm]current page.north west) rectangle
+    ([xshift=-1.72cm,yshift=1.72cm]current page.south east);
+\end{tikzpicture}
+\begin{center}
+\vspace*{0.2cm}
+{\large\bfseries ĐẠI HỌC QUỐC GIA THÀNH PHỐ HỒ CHÍ MINH}\\[0.45em]
+{\large\bfseries TRƯỜNG ĐẠI HỌC BÁCH KHOA}\\[0.45em]
+{\large\bfseries KHOA KHOA HỌC \& KỸ THUẬT MÁY TÍNH}
+
+\vspace{0.8cm}
+\includegraphics[height=2.9cm]{figs/logo_bk.png}
+
+\vspace{0.8cm}
+{\LARGE\bfseries BÁO CÁO BÀI TẬP LỚN}\\[0.7em]
+{\large\bfseries MÔN HỌC: \MaMon{} -- \MonHoc}\\[0.5em]
+{\large \HocKy}
+
+\vspace{0.7cm}
+\begin{tcolorbox}[enhanced,width=0.9\textwidth,center,arc=4mm,boxrule=0.9pt,
+  colback=BoxFill,colframe=BKBlue,left=8pt,right=8pt,top=8pt,bottom=8pt]
+\centering
+{\large\bfseries THIẾT KẾ SCHEMATIC VÀ LAYOUT PCB\\[0.3em]
+CHO NODE CẢM BIẾN MÔI TRƯỜNG BLE\\[0.3em]
+DÙNG VI ĐIỀU KHIỂN nRF54L15}\\[0.6em]
+{\small\itshape Schematic and PCB Layout Design of a BLE Environmental Sensor Node\\
+Based on the nRF54L15 SoC (Altium Designer, 2-layer PCB)}
+\end{tcolorbox}
+
+\vspace{0.7cm}
+\begin{tabular}{@{}l@{\hspace{1.2em}}l@{}}
+\textbf{Giảng viên hướng dẫn:} & \GVHD \\[0.55em]
+\textbf{Sinh viên thực hiện:} & \SV \\[0.55em]
+\textbf{Mã số sinh viên (MSSV):} & \MSSV \\[0.55em]
+\textbf{Lớp:} & \LopNhom \\[0.55em]
+\textbf{Ngày báo cáo:} & \NgayBC \\
+\end{tabular}
+
+\vfill
+{\large\bfseries TP. HỒ CHÍ MINH, THÁNG 11 NĂM 2026}
+\vspace{0.2cm}
+\end{center}
+\end{titlepage}
+
+% =====================================================================
+%  MỤC LỤC
+% =====================================================================
+\pagenumbering{arabic}
+\setcounter{page}{1}
+\tableofcontents
+\newpage
+
+% =====================================================================
+\section{Giới thiệu}
+% =====================================================================
+\subsection{Mục tiêu và phạm vi}
+Báo cáo trình bày thiết kế phần cứng của một node cảm biến môi trường giao tiếp BLE 2,4~GHz.
+Node dùng vi điều khiển nRF54L15 và cảm biến BME280 (nhiệt độ, độ ẩm, áp suất), cấp nguồn từ một pin CR2032.
+Công việc gồm vẽ Schematic, tạo thư viện symbol và footprint, bố trí và đi dây PCB 2 lớp trên Altium Designer, rồi xuất hồ sơ thiết kế.
+
+Phạm vi chỉ gồm phần cứng. Đề tài không có firmware, không gia công bo và không đo RF thực tế. Vì vậy mọi kết luận về hiệu năng RF
+và trở kháng trong báo cáo là kết quả tính toán và kiểm tra thiết kế, chưa phải kết quả đo.
+
+\subsection{Đối chiếu yêu cầu của đề bài}
+Bảng~\ref{tab:yeucau} liệt kê các yêu cầu của đề và vị trí trình bày trong báo cáo.
+
+\begin{table}[H]
+\centering\small
+\caption{Đối chiếu yêu cầu của đề bài với nội dung báo cáo}\label{tab:yeucau}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{4.3cm}@{}}
+\toprule
+\textbf{Yêu cầu của đề} & \textbf{Nội dung / vị trí} \\
+\midrule
+Chọn cảm biến I2C/SPI, mạch cấp nguồn & BME280 (I2C), CR2032 cấp trực tiếp (Mục~\ref{sec:linhkien}, \ref{sec:nguon}) \\
+Schematic đủ các khối: MCU, nguồn và lọc nhiễu, thạch anh, cảm biến, SWD, RF với Pi-matching & Mục~\ref{sec:schematic} \\
+Symbol, footprint theo datasheet; rà soát từng chân & Mục~\ref{sec:chan}, \ref{sec:thuvien} \\
+Chạy ERC & Mục~\ref{sec:erc} \\
+Chọn 2 hoặc 4 lớp, thông số stack-up & Mục~\ref{sec:stackup} \\
+Đường RF 50~$\Omega$ (CPWG), Pi-matching gần chân RF & Mục~\ref{sec:cpwg}, \ref{sec:rfplace} \\
+Keep-out antenna, GND liên tục, via stitching & Mục~\ref{sec:rfplace}, \ref{sec:gnd} \\
+Chạy DRC, rà soát 3D & Mục~\ref{sec:drc}, \ref{sec:3d} \\
+Xuất Gerber, Drill, BOM, Pick and Place & Mục~\ref{sec:xuat} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Công cụ và tài liệu}
+\begin{itemize}
+  \item Altium Designer 18.1: Schematic (\texttt{Main\_Schematic.SchDoc}), PCB (\texttt{Main\_PCB.\allowbreak PcbDoc}) và thư viện dự án (\texttt{Project\_Lib.\allowbreak SchLib}, \texttt{Project\_Lib.\allowbreak PcbLib}).
+  \item Tính trở kháng CPWG: Altium Designer 18.1 không có công cụ tính trở kháng nên tính tay bằng công thức biến đổi bảo giác, rồi kiểm tra chéo bằng chương trình giải phương trình Laplace 2D viết bằng Python (SciPy), xem Mục~\ref{sec:cpwg}.
+  \item Tài liệu chính: Datasheet nRF54L15 v1.0 (4503\_018) \cite{nrf-ds}, Errata Revision~1 v1.1 (4503\_401) \cite{nrf-err},
+        datasheet BME280 (BST-BME280-DS002) \cite{bme}, datasheet pin CR2032 của Energizer \cite{cr2032}.
+\end{itemize}
+
+% =====================================================================
+\section{Kiến trúc hệ thống và lựa chọn linh kiện}\label{sec:linhkien}
+% =====================================================================
+\subsection{Sơ đồ khối}
+Hình~\ref{fig:khoi} mô tả các khối chức năng và tín hiệu nối giữa chúng.
+
+\begin{figure}[H]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+  node distance=9mm and 14mm,
+  blk/.style={draw,rounded corners=2pt,thick,align=center,minimum height=9mm,font=\small,fill=white},
+  mcu/.style={blk,fill=BoxFill,minimum width=4.6cm,minimum height=3.0cm},
+  arr/.style={-{Stealth[length=2mm]},thick},
+  lab/.style={font=\scriptsize,fill=white,inner sep=1pt}]
+  \node[mcu] (u1) {\textbf{nRF54L15 (U1)}\\ QFN48 6$\times$6~mm\\ DC/DC, HFXO, LFXO\\ BLE 2,4~GHz};
+  \node[blk,left=18mm of u1,yshift=8mm] (bat) {Pin CR2032\\ BT1 (3,0~V)};
+  \node[blk,above=of u1,xshift=-22mm] (x2) {X2: 32~MHz\\ (HFXO)};
+  \node[blk,above=of u1,xshift=24mm] (x1) {X1: 32,768~kHz\\ (LFXO)};
+  \node[blk,right=16mm of u1,yshift=10mm] (bme) {BME280 (U2)\\ I2C, 0x76};
+  \node[blk,right=16mm of u1,yshift=-12mm] (led) {LED D1 + R5\\ (P2.09)};
+  \node[blk,below=of u1,xshift=-20mm] (swd) {Header SWD 10 chân\\ J1};
+  \node[blk,left=18mm of u1,yshift=-14mm] (rf) {Mạng phối hợp RF\\ L2--L4, C9--C11, R4};
+  \node[blk,left=10mm of rf] (ant) {Antenna PCB\\ AE1};
+  \draw[arr] (bat.east) -- node[lab,above]{VDD\_nRF} (u1.west |- bat.east);
+  \draw[arr] (x2.south) -- node[lab,right]{XC1/XC2} (x2.south |- u1.north);
+  \draw[arr] (x1.south) -- node[lab,right]{P1.00/P1.01} (x1.south |- u1.north);
+  \draw[arr,<->] (bme.west) -- node[lab,above]{SCL P1.04, SDA P1.05} (u1.east |- bme.west);
+  \draw[arr] (u1.east |- led.west) -- node[lab,above]{P2.09} (led.west);
+  \draw[arr,<->] (swd.north) -- node[lab,right]{SWDIO, SWDCLK, nRESET} (swd.north |- u1.south);
+  \draw[arr,<->] (u1.west |- rf.east) -- node[lab,above]{ANT (chân 31)} (rf.east);
+  \draw[arr,<->] (rf.west) -- (ant.east);
+\end{tikzpicture}}
+\caption{Sơ đồ khối của node cảm biến}\label{fig:khoi}
+\end{figure}
+
+\subsection{Linh kiện chính và lý do chọn}
+\begin{table}[H]
+\centering\small
+\caption{Linh kiện chính}\label{tab:linhkien}
+\begin{tabularx}{\textwidth}{@{}p{1.9cm}>{\raggedright\arraybackslash}p{3.8cm}>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Khối} & \textbf{Linh kiện (mã)} & \textbf{Lý do chọn} \\
+\midrule
+MCU & nRF54L15, QFN48 6$\times$6~mm, bước chân 0,4~mm (nRF54L15-\allowbreak QFAAC00) &
+  Có BLE 2,4~GHz tích hợp. Datasheet có sẵn mạch tham khảo ``Circuit configuration 1 for QFN48 (QFAA)'' (trang 889--891) \cite{nrf-ds}. \\
+Cảm biến & BME280 (Bosch), I2C &
+  Đo đủ nhiệt độ, độ ẩm và áp suất. SHT40/SHT45 không có áp suất nên không đáp ứng đề. VDD \SIrange{1,71}{3,6}{V}. \\
+Nguồn & Pin CR2032, đế Keystone 3003 (THM) &
+  Điện áp danh định \SI{3,0}{V}, dung lượng điển hình \SI{254}{mAh} đến \SI{2,0}{V} \cite{cr2032}. nRF54L15 chạy ở VDD \SIrange{1,7}{3,6}{V} nên cấp trực tiếp, không cần LDO. \\
+HFXO & Kyocera CX2016DB32000D0\allowbreak WZRC1, \SI{32}{MHz}, $C_L=\SI{8}{pF}$ & Cỡ 2,0$\times$1,6~mm và $C_L$ trùng thạch anh tham chiếu của Nordic. \\
+LFXO & TXC 9HT11-32.768\allowbreak KDZC-T, \SI{32,768}{kHz}, $C_L=\SI{9}{pF}$ & $C_L$ nằm trong dải yêu cầu \SIrange{6}{9}{pF}. \\
+Antenna & Antenna PCB \SI{2,4}{GHz} (footprint \texttt{ANTENNA\_2G4}) & Không tốn linh kiện, đúng yêu cầu ``PCB antenna'' của đề; có chừa vị trí tinh chỉnh. \\
+Nạp/debug & Header Samtec FTSH-105-01-X-DV-K-P-X, 10 chân 1,27~mm & Cắm trực tiếp vào bộ nạp SWD chuẩn Cortex Debug. \\
+Phụ & LED D1 và R5 $\SI{1}{k\ohm}$ & Chỉ báo trạng thái trên chân P2.09, không bắt buộc theo đề. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+% =====================================================================
+\section{Thiết kế Schematic}\label{sec:schematic}
+% =====================================================================
+Schematic nằm trên một sheet (Hình~\ref{fig:sch}). Vi điều khiển dùng một ký hiệu nhiều phần với cùng ký hiệu U1: phần A chứa nguồn,
+RF, SWD và thạch anh HFXO; các phần B, C, D chứa các cổng GPIO P0, P1, P2.
+
+\begin{figure}[H]
+\centering
+\hinhtuychon{figs/schematic.pdf}{\textwidth}{xuất lại PDF Schematic từ Altium rồi lưu thành figs/schematic.pdf}
+\caption{Schematic toàn bộ node cảm biến}\label{fig:sch}
+\end{figure}
+
+\subsection{Cấu hình nguồn}\label{sec:nguon}
+\textbf{Nguồn pin.} Pin CR2032 (BT1) cấp trực tiếp cho net \texttt{VDD\_nRF}, nối vào 5 chân VDD của U1 (chân 10, 22, 36, 47, 48), cảm biến BME280 và header SWD.
+Dải hoạt động của chip là \SIrange{1,7}{3,6}{V} (trang 911 \cite{nrf-ds}). Pin có điện áp danh định \SI{3,0}{V} và ngưỡng ngắt \SI{2,0}{V} trong phép thử của hãng \cite{cr2032},
+nên còn biên khoảng \SI{0,3}{V} giữa ngưỡng ngắt của pin và điện áp tối thiểu của chip.
+
+\textbf{Bộ DC/DC trong chip.} Cấu hình theo ``Circuit configuration 1 for QFN48 (QFAA)'' (trang 889--891 \cite{nrf-ds}). Chân DCC (46) nối cuộn L1 \SI{4,7}{\micro H}
+(MLZ1608M4R7\allowbreak WT000, cỡ 0603) về net DECD (chân 45), có tụ C8 \SI{2,2}{\micro F}. Nhánh DECA (43) và DECRF (33) nối chung, lọc bằng ferrite FB1
+(BLM03AG121SN1D) và ba tụ C12 \SI{2,2}{\micro F}, C13 \SI{10}{nF}, C14 \SI{2,2}{nF}.
+
+\textbf{Tụ lọc nguồn.} Tụ C4 \SI{10}{\micro F} (0402) và C5 \SI{100}{nF} đặt trên cặp chân VDD 47 và 48. Ba tụ C1, C2, C3 mỗi tụ \SI{100}{nF} đặt trên các chân VDD 10, 22, 36.
+Tụ C18 \SI{10}{\micro F} đặt song song với pin. Tụ C6, C7 \SI{100}{nF} cho VDD và VDDIO của BME280.
+
+\textbf{Dòng tiêu thụ.} Theo bảng datasheet (trang 904), dòng riêng của khối Radio là \SI{3,7}{mA} khi phát \SI{0}{dBm} và \SI{2,1}{mA} khi thu 1~Mbps;
+công suất phát lớn nhất của vỏ QFN cho \SI{9,1}{mA}. Điều kiện đo nằm ở trang 895. Các số này không gồm CPU và cảm biến.
+BME280 tiêu thụ \SI{3,6}{\micro A} ở 1~Hz cho cả ba đại lượng và \SI{0,1}{\micro A} ở chế độ ngủ \cite{bme}. Tải xung \SI{6,8}{mA} (\SI{400}{\ohm}, 2~s) trong phép thử của Energizer \cite{cr2032}
+lớn hơn dòng Radio \SI{3,7}{mA} ở \SI{0}{dBm}. Tuổi thọ pin chưa được tính vì chưa có chu kỳ quảng bá của firmware.
+
+\subsection{Mạch thạch anh}\label{sec:xtal}
+Sơ đồ không có tụ tải ngoài cho cả hai thạch anh, đúng mạch tham khảo của Nordic. Tụ tải được tạo bên trong chip, nên thạch anh phải có $C_L$ nằm trong dải
+của chip. Bảng~\ref{tab:xtal} đối chiếu yêu cầu ở trang 902 \cite{nrf-ds} với thông số các linh kiện đã chọn.
+
+\begin{table}[H]
+\centering\small
+\caption{Đối chiếu thạch anh với yêu cầu của nRF54L15}\label{tab:xtal}
+\begin{tabularx}{\textwidth}{@{}p{2.6cm}>{\raggedright\arraybackslash}p{3.2cm}>{\raggedright\arraybackslash}p{3.3cm}>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Tham số} & \textbf{Yêu cầu của chip} & \textbf{Linh kiện chọn} & \textbf{Nhận xét} \\
+\midrule
+\multicolumn{4}{@{}l}{\textit{HFXO \SI{32}{MHz}: X2 = Kyocera CX2016DB32000D0WZRC1}} \\
+Tải $C_L$ & \SIrange{6}{9}{pF} & \SI{8}{pF} & Đạt, trùng thạch anh tham chiếu. \\
+Sai số & $\pm\SI{40}{ppm}$ (BLE) & $\pm\SI{25}{ppm}$ tại \SI{25}{\celsius}, ổn định $\pm\SI{40}{ppm}$ & Có thể vượt ngưỡng nếu cộng trường hợp xấu nhất. \\
+ESR & Không nêu giới hạn; thạch anh tham chiếu có $R_S=\SI{35}{\ohm}$ & \SI{60}{\ohm} & Cao hơn tham chiếu, cần xác nhận biên khởi động. \\
+Drive level & $\le\SI{100}{\micro W}$ & \SI{10}{\micro W} (theo trang phân phối) & Chưa rõ là giá trị tối đa hay danh định. \\
+\midrule
+\multicolumn{4}{@{}l}{\textit{LFXO \SI{32,768}{kHz}: X1 = TXC 9HT11-32.768KDZC-T}} \\
+Tải $C_L$ & \SIrange{6}{9}{pF} & \SI{9}{pF} & Đạt, sát biên trên. \\
+$C_0$ & $\le\SI{2,0}{pF}$ & \SI{1,3}{pF} (điển hình) \cite{txc} & Đạt. \\
+ESR & $\le\SI{100}{k\ohm}$ & \SI{90}{k\ohm} & Đạt, biên khoảng 10\%. \\
+Sai số & $\pm\SI{500}{ppm}$ (BLE) & $\pm\SI{20}{ppm}$ & Đạt. \\
+Drive level & $\le\SI{0,5}{\micro W}$ & Chưa đối chiếu & Cần xem datasheet TXC. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Chân LFXO là P1.00 (XL1, chân 1) và P1.01 (XL2, chân 2); chân HFXO là XC1 (chân 34) và XC2 (chân 35), theo hình pinout QFN48 (trang 868 \cite{nrf-ds}).
+
+\subsection{Khối RF và Pi-matching}\label{sec:rf}
+Từ chân ANT (31) tín hiệu đi qua mạng phối hợp rồi tới antenna AE1 (Hình~\ref{fig:rf}). Giá trị các linh kiện lấy từ mạch tham khảo của Nordic (trang 889--891 \cite{nrf-ds}):
+L2 \SI{2,7}{nH} (LQP03HQ2N7B02), L3 và L4 \SI{3,5}{nH} (LQP03HQ3N5B02), tụ shunt C9 \SI{1,5}{pF}, C10 \SI{2,0}{pF}, C11 \SI{0,3}{pF}. Điện trở R4 \SI{0}{\ohm} nối tiếp và tụ C16
+(không lắp, DNP) tạo vị trí tinh chỉnh ngay trước antenna. Tụ C9 nối đất riêng về chân VSS\_PA (chân 32) theo ghi chú của mạch tham khảo; các tụ shunt còn lại nối đất ở lớp dưới.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  ser/.style={draw,thick,minimum width=13mm,minimum height=6mm,font=\scriptsize,fill=white},
+  shu/.style={draw,thick,minimum width=6mm,minimum height=9mm,font=\scriptsize,fill=white,rotate=0},
+  gnd/.style={font=\scriptsize}]
+  \node[font=\small] (ant) at (0,0) {ANT (31)};
+  \node[ser] (l2) at (2.0,0) {L2 \SI{2,7}{nH}};
+  \node[ser] (l3) at (5.0,0) {L3 \SI{3,5}{nH}};
+  \node[ser] (l4) at (8.0,0) {L4 \SI{3,5}{nH}};
+  \node[ser] (r4) at (10.9,0) {R4 \SI{0}{\ohm}};
+  \node[font=\small] (ae) at (13.2,0) {AE1};
+  \draw (ant) -- (l2) -- (l3) -- (l4) -- (r4) -- (ae);
+  \foreach \x/\n/\v in {3.5/C9/{\SI{1,5}{pF}}, 6.5/C10/{\SI{2,0}{pF}}, 9.4/C11/{\SI{0,3}{pF}}, 12.0/C16/{DNP}} {
+    \fill (\x,0) circle (1pt);
+    \draw (\x,0) -- (\x,-0.7);
+    \draw[thick] (\x-0.25,-0.7) -- (\x+0.25,-0.7);
+    \draw[thick] (\x-0.25,-0.9) -- (\x+0.25,-0.9);
+    \draw (\x,-0.9) -- (\x,-1.4);
+    \draw (\x-0.25,-1.4) -- (\x+0.25,-1.4);
+    \draw (\x-0.15,-1.5) -- (\x+0.15,-1.5);
+    \node[font=\scriptsize,right] at (\x+0.1,-0.8) {\n};
+    \node[font=\scriptsize,below] at (\x,-1.55) {\v};
+  }
+\end{tikzpicture}
+\caption{Chuỗi phối hợp RF từ chân ANT đến antenna}\label{fig:rf}
+\end{figure}
+
+Các giá trị trên chưa được tinh chỉnh bằng máy phân tích mạng (VNA). Datasheet của Nordic và của hãng antenna đều lưu ý rằng giá trị tối ưu phụ thuộc bo mạch cụ thể.
+
+\subsection{Cảm biến BME280 và giao tiếp I2C}
+BME280 nối theo chế độ I2C: chân CSB (2) nối VDD, chân SDO (5) nối GND nên địa chỉ là \texttt{0x76} \cite{bme} (trang 32). VDD (8) và VDDIO (6) cùng nối \texttt{VDD\_nRF}, mỗi chân có một tụ \SI{100}{nF}.
+Hai đường I2C có điện trở kéo lên \SI{4,7}{k\ohm} (R2, R3).
+
+Chân I2C chọn theo bảng quy tắc ở trang 861 \cite{nrf-ds} (Table 77): tín hiệu SCL của TWIM bắt buộc dùng chân có ``clock pin''. Vì vậy SCL nối P1.04 (chân 5, có clock pin)
+và SDA nối P1.05 (chân 6). Port P2 không dùng được cho TWIM vì chỉ SPIM, SPIS và UARTE có cơ chế nối chéo domain (trang 859--860).
+Mục [100] của Errata v1.1 cho biết các chân P1.04 đến P1.14 có thể bị chập với nhau khoảng \SI{10}{\micro s} lúc bật nguồn \cite{nrf-err}. Khoảng thời gian này ngắn hơn lúc cảm biến bắt đầu giao tiếp, nên không ảnh hưởng chức năng.
+
+\subsection{Header SWD, reset và LED}
+Header J1 theo chuẩn Cortex Debug 10 chân: chân 1 là VDD\_nRF, chân 2 SWDIO, chân 4 SWDCLK, các chân 3, 5, 9 là GND, chân 10 là nRESET; chân 6, 7, 8 để trống.
+SWDIO (chân 25) và SWDCLK (chân 26) nối trực tiếp tới U1. Đường nRESET (chân 30) có điện trở nối tiếp R1 \SI{1}{k\ohm} và tụ C15 \SI{3,9}{pF}, theo mạch tham khảo.
+LED D1 nối P2.09 (chân 20) qua R5 \SI{1}{k\ohm}.
+
+\subsection{Bảng gán chân nRF54L15 đã dùng}\label{sec:chan}
+Bảng~\ref{tab:chan} liệt kê 23 chân của U1 có nối dây; 26 chân GPIO còn lại để trống (đánh dấu No ERC trên schematic). Tên của cả 49 chân (48 chân và pad lộ) trong symbol
+đã được đối chiếu với hình pinout QFN48 (QFAA) ở trang 868 và bảng chân ở trang 869--873 \cite{nrf-ds}, không có chân nào lệch tên.
+
+\begin{table}[H]
+\centering\small
+\caption{Các chân của U1 có nối dây}\label{tab:chan}
+\begin{tabular}{@{}rllrll@{}}
+\toprule
+\textbf{Chân} & \textbf{Tên} & \textbf{Net / chức năng} & \textbf{Chân} & \textbf{Tên} & \textbf{Net / chức năng} \\
+\midrule
+1  & P1.00 (XL1) & X1 (LFXO)   & 30 & nRESET & qua R1 tới J1 \\
+2  & P1.01 (XL2) & X1 (LFXO)   & 31 & ANT    & mạng RF tới AE1 \\
+5  & P1.04 (CK)  & I2C\_SCL    & 32 & VSS\_PA & GND \\
+6  & P1.05       & I2C\_SDA    & 33 & DECRF  & DECA \\
+10 & VDD         & VDD\_nRF    & 34 & XC1    & X2 (HFXO) \\
+20 & P2.09       & LED\_STATUS & 35 & XC2    & X2 (HFXO) \\
+22 & VDD         & VDD\_nRF    & 36 & VDD    & VDD\_nRF \\
+25 & SWDIO       & J1 chân 2   & 43 & DECA   & DECA \\
+26 & SWDCLK      & J1 chân 4   & 44 & VSS    & GND \\
+45 & DECD        & DECD (L1, C8) & 46 & DCC  & DCC (L1) \\
+47 & VDD         & VDD\_nRF    & 48 & VDD    & VDD\_nRF \\
+49 & VSS (pad)   & GND         &    &        &  \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Symbol và footprint}\label{sec:thuvien}
+Thư viện dự án \texttt{Project\_Lib.PcbLib} chứa 20 footprint. Các footprint chính:
+\begin{itemize}
+  \item U1: \texttt{QFN40P600X600X90-48N}, QFN 48 chân, thân 6,0$\times$6,0~mm, bước chân 0,40~mm (theo mô tả IPC trong thư viện).
+  \item U2 (BME280): \texttt{PSON65P250X250X100-8N}.
+  \item X1, X2: \texttt{XTAL\_2012} và \texttt{BT-XTAL\_2016}.
+  \item BT1: \texttt{BAT\_3003}. J1: \texttt{SWD\_10PIN\_1.27MM}. AE1: \texttt{ANTENNA\_2G4}.
+\end{itemize}
+Các linh kiện thụ động RF dùng footprint 0201 đúng cỡ linh kiện đã chọn.
+
+\subsection{Kết quả ERC}\label{sec:erc}
+ERC chạy bằng lệnh Project $\rightarrow$ Compile PCB Project lúc 22:52:19 ngày 28/11/2026. Kết quả là \textbf{0 lỗi (Error) và 5 cảnh báo (Warning)}, kèm thông báo
+``Compile successful, no errors found'' (Hình~\ref{fig:erc}).
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{figs/erc.png}
+\caption{Panel Messages sau khi biên dịch dự án: 5 cảnh báo, không có lỗi}\label{fig:erc}
+\end{figure}
+
+Bảng~\ref{tab:erc} giải thích từng cảnh báo. Cả năm đều dự kiến và không làm sai kết nối. Các chân GPIO không dùng của U1 được đánh dấu No ERC nên không sinh cảnh báo chân hở.
+
+\begin{table}[H]
+\centering\small
+\caption{Các cảnh báo ERC và cách xử lý}\label{tab:erc}
+\begin{tabularx}{\textwidth}{@{}c>{\raggedright\arraybackslash}p{4.8cm}>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{STT} & \textbf{Cảnh báo} & \textbf{Giải thích} \\
+\midrule
+1 & Adding items to hidden net GND & Thông báo của trình biên dịch khi gộp các chân nguồn ẩn vào net GND; không phải lỗi kết nối. \\
+2 & GND contains IO Pin and Power Pin objects (U2-1, U2-5, U2-7, U1-32, U1-44, U1-49) &
+    Net GND nối cả chân kiểu Power lẫn chân kiểu IO. U2-1 và U2-7 là hai chân GND của BME280, U2-5 là chân SDO nối GND có chủ đích để chọn địa chỉ \texttt{0x76}, và U1-32, U1-44, U1-49 là các chân VSS của nRF54L15 được khai báo kiểu IO trong symbol. Đổi kiểu chân sang Power sẽ xóa cảnh báo này. \\
+3 & Net nRESET has no driving source (C15-2, R1-1, U1-30) &
+    Đây là net nRESET (đã đặt net label \texttt{nRESET}). Chân 30 là ngõ vào và các chân còn lại là thụ động; tín hiệu reset do bộ nạp SWD cấp từ ngoài qua chân 10 của J1 và R1. \\
+4 & Net SWDCLK has no driving source (J1-04, U1-26) & Xung clock SWD do bộ nạp cấp từ ngoài qua J1, hai chân trên net đều không phải ngõ ra. \\
+5 & Net XC1 has no driving source (U1-34, X2-1) & Chân thạch anh là chân thụ động; dao động được tạo bởi mạch bên trong chip. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+% =====================================================================
+\section{Thiết kế Layout PCB}\label{sec:layout}
+% =====================================================================
+\subsection{Kích thước bo và bố trí tổng thể}
+Bo có dạng chữ nhật $\SI{25,4}{mm}\times\SI{38,13}{mm}$ (chính xác $\SI{25,40}{mm}\times\SI{38,1275}{mm}$ theo biên dạng lớp \texttt{Mechanical~1}), lớn hơn kích thước tham khảo $25\times\SI{35}{mm}$ của đề. Toàn bộ linh kiện đặt ở mặt trên, riêng đế pin BT1 đặt ở mặt dưới.
+Antenna nằm ở góc trên bên trái, quanh antenna là vùng không có đồng. Hình~\ref{fig:layout} là ảnh 2D của layout.
+
+\begin{figure}[H]
+\centering
+\includegraphics[height=0.6\textheight]{figs/layout_top.png}
+\caption{Layout 2D (đỏ: lớp Top, xanh: lớp Bottom). Vùng không có đồng ở phía trên là vùng cấm của antenna.}\label{fig:layout}
+\end{figure}
+
+\subsection{Cấu trúc lớp và stack-up}\label{sec:stackup}
+Bo dùng 2 lớp vì chi phí thấp và đủ chỗ cho một mặt phẳng GND liên tục ở lớp dưới. Thông số stack-up lấy từ Layer Stack Manager của Altium Designer 18.1 (Hình~\ref{fig:stackup}, Bảng~\ref{tab:stack}).
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.92\textwidth]{figs/stackup.png}
+\caption{Layer Stack Manager của dự án: tổng độ dày 1,64112~mm}\label{fig:stackup}
+\end{figure}
+
+\begin{table}[H]
+\centering\small
+\caption{Stack-up của bo 2 lớp}\label{tab:stack}
+\begin{tabular}{@{}llll@{}}
+\toprule
+\textbf{Lớp} & \textbf{Vật liệu} & \textbf{Độ dày (mm)} & \textbf{Hằng số điện môi} \\
+\midrule
+Top Solder & Solder resist & 0,02 & 3,8 \\
+Top Layer & Đồng & 0,03556 & --- \\
+Dielectric 1 & FR-4 & 1,53 & 4,5 \\
+Bottom Layer & Đồng & 0,03556 & --- \\
+Bottom Solder & Solder resist & 0,02 & 3,8 \\
+\midrule
+Tổng độ dày & & 1,64112 & \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Tính đường truyền RF 50 \texorpdfstring{$\Omega$}{ohm} (CPWG)}\label{sec:cpwg}
+Trên lớp điện môi dày \SI{1,53}{mm}, đường microstrip 50~$\Omega$ cần rộng khoảng \SI{2,8}{mm}, quá lớn so với pad 0201 (khoảng \SI{0,3}{mm}). Vì vậy đường RF dùng CPWG:
+đường tín hiệu có đồng GND hai bên cách một khe $S$, phía dưới là mặt phẳng GND (Hình~\ref{fig:cpwg}). Altium Designer 18.1 không có công cụ tính trở kháng,
+nên $Z_0$ được tính tay bằng công thức giải tích rồi kiểm tra chéo bằng giải số.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm]
+  \fill[gray!25] (0,0) rectangle (10,0.9);
+  \node[font=\scriptsize] at (5,0.45) {FR-4, $h=\SI{1,53}{mm}$, $\varepsilon_r=4{,}5$};
+  \fill[orange!70] (0,-0.18) rectangle (10,0);
+  \node[font=\scriptsize,below] at (5,-0.2) {Mặt phẳng GND (Bottom)};
+  \fill[orange!70] (0,0.9) rectangle (3.4,1.08);
+  \fill[orange!70] (6.6,0.9) rectangle (10,1.08);
+  \fill[orange!70] (4.0,0.9) rectangle (6.0,1.08);
+  \node[font=\scriptsize,above] at (1.7,1.1) {GND (Top)};
+  \node[font=\scriptsize,above] at (8.3,1.1) {GND (Top)};
+  \node[font=\scriptsize,above] at (5,1.1) {Tín hiệu RF};
+  \draw[<->] (4.0,1.55) -- node[above,font=\scriptsize]{$W$} (6.0,1.55);
+  \draw[<->] (3.4,1.55) -- node[above,font=\scriptsize]{$S$} (4.0,1.55);
+  \draw[<->] (6.0,1.55) -- node[above,font=\scriptsize]{$S$} (6.6,1.55);
+\end{tikzpicture}
+\caption{Mặt cắt đường CPWG có mặt phẳng GND phía dưới}\label{fig:cpwg}
+\end{figure}
+
+\subsubsection*{Công thức giải tích}
+Đặt $a=W/2$, $b=W/2+S$, $k=a/b$, $k_1=\tanh(\pi a/2h)\,/\,\tanh(\pi b/2h)$, $K(\cdot)$ là tích phân elliptic loại một đầy đủ và $K'(k)=K(\sqrt{1-k^2})$.
+Với CPWG có mặt phẳng GND phía dưới \cite{simons}:
+\begin{equation}
+\varepsilon_{\mathrm{eff}}=\frac{1+\varepsilon_r\,\dfrac{K'(k)}{K(k)}\dfrac{K(k_1)}{K'(k_1)}}{1+\dfrac{K'(k)}{K(k)}\dfrac{K(k_1)}{K'(k_1)}},
+\qquad
+Z_0=\frac{60\pi}{\sqrt{\varepsilon_{\mathrm{eff}}}}\cdot\frac{1}{\dfrac{K(k)}{K'(k)}+\dfrac{K(k_1)}{K'(k_1)}}.
+\end{equation}
+Tỉ số $K/K'$ tính tay bằng xấp xỉ của Hilberg (sai số dưới $3\times10^{-6}$), với $k'=\sqrt{1-k^2}$:
+\begin{equation}
+\frac{K(k)}{K'(k)}=
+\begin{cases}
+\dfrac{1}{\pi}\ln\dfrac{2\left(1+\sqrt{k}\right)}{1-\sqrt{k}}, & \dfrac{1}{\sqrt2}\le k\le1,\\[3mm]
+\pi\left/\ln\dfrac{2\left(1+\sqrt{k'}\right)}{1-\sqrt{k'}}\right., & 0\le k\le\dfrac{1}{\sqrt2}.
+\end{cases}
+\end{equation}
+Độ dày đồng $t$ được đưa vào bằng cách nới đường tín hiệu thêm $\Delta$ và thu hẹp khe tương ứng \cite{gupta}: $W\to W+\Delta$, $S\to S-\Delta$, với
+$\Delta=\dfrac{1{,}25\,t}{\pi}\left(1+\ln\dfrac{4\pi W}{t}\right)$.
+
+\subsubsection*{Tính tay từng bước}
+Bảng~\ref{tab:hand} tính cho cặp giá trị của luật thiết kế: $W=\SI{0,62}{mm}$, $S=\SI{0,20}{mm}$, $h=\SI{1,53}{mm}$, $\varepsilon_r=4{,}5$, $t=\SI{0,03556}{mm}$.
+Cột trái là đồng mỏng vô hạn ($\Delta=0$), cột phải là có hiệu chỉnh độ dày; hai cột cho cận trên và cận dưới của $Z_0$.
+
+\begin{table}[H]
+\centering\small
+\caption{Tính tay $Z_0$ của CPWG ($W=\SI{0,62}{mm}$, $S=\SI{0,20}{mm}$)}\label{tab:hand}
+\begin{tabularx}{\textwidth}{@{}rlXcc@{}}
+\toprule
+\textbf{Bước} & \textbf{Đại lượng} & \textbf{Công thức} & \textbf{$\Delta=0$} & \textbf{$\Delta=\SI{0,0904}{mm}$} \\
+\midrule
+1 & $\Delta$ (mm) & $\frac{1{,}25\,t}{\pi}\left(1+\ln\frac{4\pi W}{t}\right)$ (hoặc 0) & 0,0000 & 0,0904 \\
+2 & $a$ (mm) & $(W+\Delta)/2$ & 0,3100 & 0,3552 \\
+3 & $b$ (mm) & $a+S-\Delta$ & 0,5100 & 0,4648 \\
+4 & $k$ & $a/b$ & 0,6078 & 0,7642 \\
+5 & $k'$ & $\sqrt{1-k^2}$ & 0,7941 & 0,6450 \\
+6 & $K(k)/K'(k)$ & Hilberg (công thức 2) & 0,8855 & 1,0804 \\
+7 & $\pi a/2h$ &  & 0,3183 & 0,3647 \\
+8 & $\tanh(\pi a/2h)$ &  & 0,3079 & 0,3493 \\
+9 & $\pi b/2h$ &  & 0,5236 & 0,4772 \\
+10 & $\tanh(\pi b/2h)$ &  & 0,4805 & 0,4440 \\
+11 & $k_1$ & mục 8 chia mục 10 & 0,6409 & 0,7868 \\
+12 & $k_1'$ & $\sqrt{1-k_1^2}$ & 0,7676 & 0,6172 \\
+13 & $K(k_1)/K'(k_1)$ & Hilberg & 0,9210 & 1,1168 \\
+14 & $q$ & $\dfrac{K(k_1)/K'(k_1)}{K(k)/K'(k)}$ & 1,0401 & 1,0337 \\
+15 & $\varepsilon_{\mathrm{eff}}$ & $\dfrac{1+\varepsilon_r q}{1+q}$ & 2,784 & 2,779 \\
+16 & $Z_0$ ($\Omega$) & $\dfrac{60\pi}{\sqrt{\varepsilon_{\mathrm{eff}}}}\cdot\dfrac{1}{K/K'+K_1/K_1'}$ & 62,53 & 51,46 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Hai công thức cho $Z_0=\SI{62,5}{\ohm}$ (đồng mỏng) và $\SI{51,5}{\ohm}$ (có hiệu chỉnh). Công thức hiệu chỉnh độ dày dùng cho đồng dày so với khe nên có thể hiệu chỉnh quá mức,
+vì vậy giá trị thật nằm giữa hai cận.
+
+\subsubsection*{Kiểm tra chéo bằng giải số}
+Để thu hẹp khoảng giữa hai cận, mặt cắt được giải bằng phương pháp sai phân hữu hạn trên phương trình Laplace 2D: điện thế 1~V ở đường tín hiệu, 0~V ở đồng GND hai bên, mặt phẳng GND phía dưới và biên miền tính,
+FR-4 $\varepsilon_r=4{,}5$, lớp solder mask dày \SI{0,02}{mm} $\varepsilon_r=3{,}8$ phủ lên đồng và lấp khe. Điện dung trên đơn vị dài tính bằng năng lượng điện trường, rồi
+$Z_0=1/\!\left(c\sqrt{C\,C_0}\right)$ với $C_0$ là điện dung khi bỏ hết điện môi. Lưới ô vuông có cạnh $t/3\approx\SI{0,012}{mm}$; lưới mịn gấp đôi chỉ lệch \SI{0,6}{\ohm}.
+Chương trình được kiểm tra bằng trường hợp đồng rất mỏng ($t=\SI{0,01}{mm}$): kết quả \SI{60,2}{\ohm} so với \SI{62,5}{\ohm} của công thức $\Delta=0$ (lệch 3,7\%).
+
+Kết quả cho $W=\SI{0,62}{mm}$, $S=\SI{0,20}{mm}$: $Z_0=\SI{57,4}{\ohm}$ khi bỏ qua solder mask và $Z_0=\SI{53,5}{\ohm}$ khi có solder mask
+(lưới thô \SI{53,1}{\ohm}, lưới mịn \SI{53,7}{\ohm}). Giá trị nằm giữa hai cận của công thức tay, như dự kiến.
+Bảng~\ref{tab:cpwg} là độ rộng $W$ cho $Z_0=\SI{50}{\ohm}$ tính bằng giải số có solder mask.
+
+\begin{table}[H]
+\centering\small
+\caption{Độ rộng đường CPWG cho $Z_0=\SI{50}{\ohm}$ (giải số, có solder mask)}\label{tab:cpwg}
+\begin{tabular}{@{}cc@{}}
+\toprule
+\textbf{Khe $S$ (mm)} & \textbf{$W$ cho 50~$\Omega$ (mm)} \\
+\midrule
+0,15 & 0,53 \\
+0,20 & 0,77 \\
+0,25 & 0,98 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{figs/cpwg_impedance.png}
+\caption{Minh chứng kiểm thử trở kháng CPWG ($W=\SI{0,62}{mm}$, $S=\SI{0,20}{mm}$): phân bố điện thế Laplace 2D (trái) và đối chiếu $Z_0$ giữa tính tay, công cụ KiCad SI và giải số FDM 2D (phải)}\label{fig:cpwg_verify}
+\end{figure}
+
+\textbf{Giá trị trong thiết kế.} Luật \texttt{Width\_RF} cho phép độ rộng \SIrange{0,2}{1,30}{mm}, ưu tiên \SI{0,77}{mm}, và luật \texttt{Clearance\_RF\_CPWG} giữ khe \SI{0,20}{mm} giữa net class \texttt{RF} (\texttt{NetL2\_1}, \texttt{NetC9\_2}, \texttt{NetC10\_2}, \texttt{NetC11\_2}, \texttt{NetAE1\_1}) và \texttt{GND}.
+Đoạn đường truyền cấp nguồn antenna (\texttt{NetAE1\_1}, từ \texttt{R4} tới \texttt{AE1}) được đi với độ rộng $W=\SI{0,77}{mm}$, khe $S=\SI{0,20}{mm}$, cho $Z_0=\SI{50,18}{\ohm}$ ($\varepsilon_{\mathrm{eff}}=3{,}045$) theo kiểm tra giải số \texttt{fdm\_cpwg.py} (có solder mask), đạt đúng mục tiêu $\SI{50}{\ohm}$.
+Các đoạn ngắn nối giữa các pad 0201 của mạng phối hợp (\texttt{L2}--\texttt{L3}--\texttt{L4}--\texttt{R4}) và đoạn chuyển tiếp sát pad \texttt{R4} giữ độ rộng $W=\SI{0,30}{mm}$, còn đoạn nối chân QFN48 bước 0,4~mm của U1 giữ $W=\SI{0,20}{mm}$ để tránh ngắn mạch giữa hai pad cùng linh kiện; lớp đồng phủ \texttt{Top Layer-GND} và \texttt{Bottom Layer-GND} đã được cắt gọn hoàn toàn phía trên $y=\SI{53,8}{mm}$ để tạo vùng cấm đồng toàn phần cho antenna (kể cả góc trên phải).
+
+Kết quả này là giá trị tính toán. Nhà sản xuất PCB phổ thông không bảo đảm trở kháng trên bo 2 lớp; ví dụ JLCPCB chỉ cung cấp kiểm soát trở kháng từ 4 lớp \cite{jlc}.
+Độ dày lõi có dung sai $\pm10\%$ nên $Z_0$ thực có thể lệch thêm.
+
+\subsection{Bố trí khối RF, thạch anh và decoupling}\label{sec:rfplace}
+Các nguyên tắc dùng khi bố trí:
+\begin{itemize}
+  \item \textbf{Mạng phối hợp RF} (L2 đến L4, C9 đến C11, R4) đặt tập trung ở cạnh trái bo, ngay dưới điểm cấp của antenna. Các linh kiện này nằm trong một vùng khoảng $4\times\SI{4}{mm}$ để đường RF ngắn.
+  \item \textbf{Vùng cấm đồng (keep-out) của antenna}: không có đồng, via hay đường dây ở cả hai lớp quanh antenna (vùng trắng ở Hình~\ref{fig:layout}). Pin CR2032 và đế pin nằm ở nửa dưới của bo, cách xa antenna.
+  \item \textbf{Thạch anh}: đặt gần các chân XC1/XC2 và XL1/XL2, đường ngắn, không chạy tín hiệu số gần hoặc cắt ngang, có mặt phẳng GND liền bên dưới.
+  \item \textbf{Decoupling}: tụ \SI{100}{nF} đặt gần chân VDD, DEC của U1 theo mạch tham khảo; điểm nối đất của tụ về mặt phẳng GND bằng via ngắn.
+  \item \textbf{BME280}: đặt cách xa U1 và L1 là các nguồn nhiệt, và để thông khí của cảm biến không bị che.
+\end{itemize}
+
+\subsection{Mặt phẳng GND và via stitching}\label{sec:gnd}
+Mặt dưới được phủ đồng GND, mặt trên phủ đồng GND quanh các đường tín hiệu. Các via GND và tín hiệu có đường kính pad \SI{0,60}{mm}, lỗ \SI{0,30}{mm} (vòng đồng $\SI{0,15}{mm}$); riêng 16 via tản nhiệt dưới pad 49 của U1 có đường kính pad \SI{0,55}{mm}, lỗ \SI{0,30}{mm} (vòng đồng $\SI{0,125}{mm}$), đảm bảo toàn bộ lỗ khoan trên mạch $\ge\SI{0,30}{mm}$. Via stitching dọc đường RF có khoảng cách nhỏ hơn $\lambda_g/20$.
+Với $f=\SI{2,44}{GHz}$ và $\varepsilon_{\mathrm{eff}}\approx3{,}05$ (giải số, có solder mask), bước sóng dẫn là $\lambda_g\approx\SI{70,5}{mm}$ nên $\lambda_g/20\approx\SI{3,5}{mm}$; khoảng cách đặt via mục tiêu là không quá \SI{3}{mm}.
+Pad GND dưới U1 (chân 49) được nối xuống mặt dưới bằng 16 via.
+
+\subsection{Kết quả DRC}\label{sec:drc}
+Sau khi hiệu chỉnh lớp đồng antenna \texttt{AE1} sang \texttt{Top Layer}, mở rộng feedline lên \SI{0,77}{mm}, bổ sung viền \texttt{Keep-Out Layer}, chuẩn hóa toàn bộ via về lỗ tối thiểu \SI{0,30}{mm} và siết các luật kiểm tra, DRC chạy trên \texttt{Main\_PCB.PcbDoc} đạt \textbf{0 vi phạm, 0 vi phạm được bỏ qua} (Bảng~\ref{tab:drc}).
+
+\begin{table}[H]
+\centering\small
+\caption{Các luật DRC đã đặt và kết quả}\label{tab:drc}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{4.6cm}c@{}}
+\toprule
+\textbf{Luật} & \textbf{Giá trị} & \textbf{Vi phạm} \\
+\midrule
+Clearance (toàn bo) & 0,15~mm & 0 \\
+Clearance net class RF với GND & 0,20~mm & 0 \\
+Short-Circuit & Không cho phép & 0 \\
+Un-Routed Net & Bật & 0 \\
+Modified Polygon & Không cho phép & 0 \\
+Width (toàn bo) & 0,15 đến 1,30~mm, ưu tiên 0,2~mm & 0 \\
+Width net class PWR & 0,25 đến 0,5~mm, ưu tiên 0,3~mm & 0 \\
+Width net class RF & 0,2 đến 1,30~mm, ưu tiên 0,77~mm & 0 \\
+Power Plane Connect & Relief, 4 nhánh, rộng 0,254~mm & 0 \\
+Minimum Annular Ring & 0,05~mm (thực tế $\ge\SI{0,125}{mm}$) & 0 \\
+Hole Size & 0,3 đến 5~mm & 0 \\
+Hole To Hole Clearance & 0,5~mm & 0 \\
+Minimum Solder Mask Sliver & 0,1~mm & 0 \\
+Silk To Solder Mask & Bật, 0~mm & 0 \\
+Silk To Silk & 0,05~mm & 0 \\
+Net Antennae & 0~mm & 0 \\
+Board Clearance & 0~mm (tùy chọn biên 0,15~mm) & 0 \\
+Height & 0 đến 25,4~mm & 0 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Toàn bộ lỗ via và pad cắm trên bo hiện đạt $\ge\SI{0,30}{mm}$ và vòng đồng thực tế $\ge\SI{0,125}{mm}$, đáp ứng quy chuẩn gia công mạch 2 lớp tiêu chuẩn.
+
+\subsection{Rà soát 3D}\label{sec:3d}
+Ảnh 3D mặt trên và mặt dưới dùng để kiểm tra va chạm cơ khí và kích thước linh kiện, nhất là đế pin Keystone 3003 ở mặt dưới (Hình~\ref{fig:3d}).
+
+\begin{figure}[H]
+\centering
+\hinhtuychon{figs/3d_top.png}{0.45\textwidth}{ảnh 3D mặt trên, lưu thành figs/3d\_top.png}\hfill
+\hinhtuychon{figs/3d_bottom.png}{0.45\textwidth}{ảnh 3D mặt dưới, lưu thành figs/3d\_bottom.png}
+\caption{Ảnh 3D của bo: mặt trên (trái) và mặt dưới (phải)}\label{fig:3d}
+\end{figure}
+
+% =====================================================================
+\section{Hồ sơ xuất}\label{sec:xuat}
+% =====================================================================
+Hồ sơ nằm trong thư mục \texttt{Project Outputs for BLE\_Env\_Node}:
+\begin{itemize}
+  \item \textbf{Gerber (15 file)}: \texttt{.GTL}, \texttt{.GBL} (đồng Top, Bottom); \texttt{.GTS}, \texttt{.GBS} (solder mask); \texttt{.GTO}, \texttt{.GBO} (silkscreen);
+        \texttt{.GTP}, \texttt{.GBP} (paste); \texttt{.GKO} (Keep-Out); \texttt{.GM1}, \texttt{.GM7}, \texttt{.GM13}, \texttt{.GM15} (các lớp cơ khí, outline ở Mechanical~1); \texttt{.GPT}, \texttt{.GPB}.
+  \item \textbf{Drill}: \texttt{Main\_PCB-Plated.TXT}, 68 lỗ mạ: 16 lỗ \SI{0,25}{mm}, 37 lỗ \SI{0,30}{mm}, 13 lỗ \SI{0,50}{mm}, 2 lỗ \SI{1,85}{mm} (đế pin).
+  \item \textbf{BOM}: \texttt{BLE\_Env\_Node.xlsx}, 34 linh kiện lắp (không tính C16 là DNP), liệt kê đầy đủ ở Phụ lục~\ref{app:bom}.
+  \item \textbf{Pick and Place}: \texttt{Pick Place for Main\_PCB.csv} và \texttt{.txt}.
+  \item \textbf{Hình}: PDF Schematic, ảnh 2D và 3D của layout.
+  \item \textbf{Dự án gốc}: \texttt{BLE\_Env\_Node.PrjPCB}, \texttt{Main\_Schematic.SchDoc}, \texttt{Main\_PCB.PcbDoc}, thư viện \texttt{Project\_Lib.SchLib}, \texttt{Project\_Lib.PcbLib}.
+\end{itemize}
+
+% =====================================================================
+\section{Hạn chế đã biết và hướng phát triển}\label{sec:hanche}
+% =====================================================================
+\begin{enumerate}
+  \item \textbf{Mạng phối hợp RF chưa tinh chỉnh.} Giá trị L2 đến L4, C9 đến C11 theo mạch tham khảo; chưa có VNA để đo $S_{11}$ trên bo này. R4 và C16 là chỗ chừa để chỉnh.
+  \item \textbf{Trở kháng 50~$\Omega$ chỉ là giá trị tính.} Altium Designer 18.1 không có công cụ tính trở kháng nên $Z_0$ được tính tay, kiểm tra bằng giải số (\texttt{fdm\_cpwg.py}) và đối chiếu bằng công cụ tính trở kháng của KiCad; đoạn feedline antenna ($W=\SI{0,77}{mm}$, $S=\SI{0,20}{mm}$) đạt $Z_0=\SI{50,18}{\ohm}$ trên mô hình FDM 2D nhưng chưa được đo kiểm bằng TDR.
+  \item \textbf{Thạch anh HFXO.} ESR \SI{60}{\ohm} cao hơn $R_S=\SI{35}{\ohm}$ của thạch anh tham chiếu; sai số tổng $\pm\SI{25}{ppm}$ cộng ổn định $\pm\SI{40}{ppm}$ có thể vượt ngân sách $\pm\SI{40}{ppm}$ của BLE. Có thể chọn biến thể sai số $\pm\SI{10}{ppm}$ của cùng dòng CX2016DB.
+  \item \textbf{Cơ khí đế pin BT1.} Đế pin Keystone 3003 ở mặt dưới nhô ra ngoài mép dưới PCB khoảng 8--10~mm khi lắp pin CR2032, cần lưu ý khi thiết kế vỏ hộp.
+  \item \textbf{Chưa có kiểm tra thực tế}: chưa đo dòng tiêu thụ, chưa đo công suất phát, chưa nạp firmware.
+\end{enumerate}
+\textbf{Hướng phát triển.} Chuyển sang bo 4 lớp để có điện môi mỏng hơn và đường RF hẹp hơn; đo $S_{11}$ bằng VNA và chỉnh R4, C16; tính tuổi thọ pin theo chu kỳ quảng bá thực tế; thêm kiểm tra footprint với datasheet trước khi đặt gia công.
+
+% =====================================================================
+\section{Kết luận}
+% =====================================================================
+Thiết kế hoàn thành các khối nguồn, thạch anh, RF với Pi-matching, cảm biến I2C và header SWD cho node dùng nRF54L15 trên bo 2 lớp $\SI{25,4}{mm}\times\SI{38,96}{mm}$.
+Mạch nguồn và mạng RF theo mạch tham khảo của Nordic. Chân I2C được chọn theo quy tắc clock pin của datasheet; footprint của BME280 (\texttt{PSON65P250X250X100-8N}) đã được đối chiếu đúng thứ tự đánh số theo chiều kim đồng hồ của datasheet. Đường cấp nguồn antenna dùng CPWG $W=\SI{0,77}{mm}$, $S=\SI{0,20}{mm}$ cho $Z_0=\SI{50,18}{\ohm}$ theo giải số \texttt{fdm\_cpwg.py} (các đoạn ngắn nối giữa pad 0201 giữ $W=\SI{0,30}{mm}$ để tránh ngắn mạch).
+DRC của Altium đạt 0 vi phạm với các ngưỡng lỗ khoan $\ge\SI{0,30}{mm}$ và kiểm tra lụa bật. Các điểm chưa kiểm chứng bằng đo đạc thực tế được ghi ở Mục~\ref{sec:hanche}.
+
+% =====================================================================
+%  TÀI LIỆU THAM KHẢO
+% =====================================================================
+{\raggedright
+\begin{thebibliography}{99}
+\bibitem{nrf-ds} Nordic Semiconductor, \textit{nRF54L15 | nRF54L10 | nRF54L05 Datasheet}, v1.0, mã 4503\_018 (các trang 859--861, 868--873, 889--891, 895, 902, 904, 911, 924).
+\bibitem{nrf-err} Nordic Semiconductor, \textit{nRF54L15 Revision 1 Errata}, v1.1, mã 4503\_401, 12/05/2026.
+\bibitem{bme} Bosch Sensortec, \textit{BME280 Combined humidity and pressure sensor, Datasheet}, BST-BME280-DS002.
+\bibitem{cr2032} Energizer, \textit{Energizer CR2032 Lithium Coin Product Datasheet}, Form No. UltimateCR2032EU0920.
+\bibitem{txc} TXC Corporation, \textit{9HT11 kHz Crystal}, Rev.~1.04. ESR \SI{90}{k\ohm} của 9HT11-32.768KDZC-T lấy từ trang thông số của nhà phân phối (DigiKey, LCSC).
+\bibitem{jlc} JLCPCB, \textit{PCB Manufacturing \& Assembly Capabilities}, \url{https://jlcpcb.com/capabilities/Capabilities}.
+\bibitem{simons} R.~N. Simons, \textit{Coplanar Waveguide Circuits, Components, and Systems}, Wiley, 2001.
+\bibitem{gupta} K.~C. Gupta, R.~Garg, I.~Bahl, P.~Bhartia, \textit{Microstrip Lines and Slotlines}, 2nd ed., Artech House, 1996.
+\end{thebibliography}
+}
+
+% =====================================================================
+%  PHỤ LỤC
+% =====================================================================
+\appendix
+\section{Danh sách linh kiện (BOM)}\label{app:bom}
+\begingroup\small
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{2.7cm}>{\raggedright\arraybackslash}p{3.7cm}>{\raggedright\arraybackslash}p{3.7cm}>{\raggedright\arraybackslash}p{4.3cm}@{}}
+\caption{BOM của \texttt{BLE\_Env\_Node.xlsx}}\\
+\toprule
+\textbf{Ký hiệu} & \textbf{Giá trị} & \textbf{Footprint} & \textbf{Mã linh kiện (MPN)} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Ký hiệu} & \textbf{Giá trị} & \textbf{Footprint} & \textbf{Mã linh kiện (MPN)} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+U1 & nRF54L15-QFAA & QFN40P600X600X\allowbreak 90-48N & nRF54L15-\allowbreak QFAAC00 \\
+U2 & BME280 & PSON65P250X250X\allowbreak 100-8N & BME280 \\
+X1 & \SI{32,768}{kHz}, \SI{9}{pF} & XTAL\_2012 & 9HT11-32.768KDZC-T \\
+X2 & \SI{32}{MHz}, \SI{8}{pF} & BT-XTAL\_2016 & CX2016DB32000D0\allowbreak WZRC1 \\
+AE1 & Antenna PCB \SI{2,4}{GHz} & ANTENNA\_2G4 & --- (PCB trace, không lắp) \\
+BT1 & Keystone 3003 (CR2032, THM) & BAT\_3003 & 3003 \\
+J1 & Header SWD 10 chân 1,27~mm & SWD\_10PIN\_\allowbreak 1.27MM & FTSH-105-01-\allowbreak L-DV-K-P-TR \\
+D1 & LED xanh & LEDC1005X04L & APHHS1005CGCK \\
+L1 & \SI{4,7}{\micro H} & INDC1608X06L (0603) & MLZ1608M4R7WT000 \\
+L2 & \SI{2,7}{nH} & INDC0603X03L\_C (0201) & LQP03HQ2N7B02 \\
+L3, L4 & \SI{3,5}{nH} & INDC0603X03L\_C (0201) & LQP03HQ3N5B02 \\
+FB1 & \SI{120}{\ohm} @ \SI{100}{MHz} & INDC0603X03L\_C (0201) & BLM03AG121SN1D \\
+C1, C2, C3, C5, C6, C7 & \SI{100}{nF} X7R & CAPC0603X03L\_C (0201) & GRM033R71A104KE14D \\
+C4 & \SI{10}{\micro F} X6S & CAPC1005X04L (0402) & GRM155C80J106ME11D \\
+C8, C12 & \SI{2,2}{\micro F} X5R 10~V & CAPC0603X03L\_C (0201) & GRM033R61A225KE47D \\
+C9 & \SI{1,5}{pF} NP0 & CAPC0603X03L\_C (0201) & GJM0335C1E1R5WB01 \\
+C10 & \SI{2,0}{pF} NP0 & CAPC0603X03L\_C (0201) & GJM0335C1E2R0WB01 \\
+C11 & \SI{0,3}{pF} C0G & CAPC0603X03L\_C (0201) & GRM0335C1HR30BA01 \\
+C13 & \SI{10}{nF} X7R & CAPC0603X03L\_C (0201) & GRM033R70J103KA01D \\
+C14 & \SI{2,2}{nF} X7R & CAPC0603X03L\_C (0201) & GRM033R71A222KA01D \\
+C15 & \SI{3,9}{pF} C0G & CAPC0603X03L\_C (0201) & GRM0335C1H3R9CA01D \\
+C16 & Không lắp (DNP) & CAPC0603X03L\_C (0201) & --- (DNP) \\
+C18 & \SI{10}{\micro F} X6S & CAPC1005X04L (0402) & GRM155C80J106ME11D \\
+R1, R5 & \SI{1}{k\ohm} & RESC0603X03L\_C (0201) & RC0201FR-071KL \\
+R2, R3 & \SI{4,7}{k\ohm} & RESC0603X03L\_C (0201) & RC0201FR-074K7L \\
+R4 & \SI{0}{\ohm} & RESC0603X03L\_C (0201) & RC0201JR-070RL \\
+\end{longtable}
+\endgroup
+
+\section{Schematic toàn bộ (trang ngang)}
+\begin{landscape}
+\begin{figure}[p]
+\centering
+\hinhtuychon{figs/schematic.pdf}{0.85\linewidth}{xuất lại PDF Schematic từ Altium rồi lưu thành figs/schematic.pdf}
+\caption{Schematic toàn bộ node cảm biến (khổ A3 thu nhỏ)}
+\end{figure}
+\end{landscape}
+
+\end{document}
