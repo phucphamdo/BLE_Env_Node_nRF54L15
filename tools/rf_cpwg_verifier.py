@@ -1,15 +1,10 @@
 #!/usr/bin/env python3
 """
-2.4 GHz Coplanar Waveguide with Ground (CPWG) Impedance Verification Suite
-===========================================================================
-Cross-verifies characteristic impedance Z0 and effective permittivity eps_eff
-of the BLE_Env_Node_nRF54L15 2-layer FR-4 antenna feedline (W=0.77 mm, S=0.20 mm)
-using TWO independent electromagnetic formulations:
-  1. Conformal Mapping Elliptic-Integral Analytical Model (Simons / Hilberg / Gupta)
-  2. 2D Finite-Difference Method (FDM) Electrostatic Laplace Solver (SciPy Sparse)
-
-Supports --tolerance-sweep to evaluate worst-case FR-4 thickness & dielectric
-manufacturing corners.
+Impedance check for the 2.4 GHz antenna feedline (grounded coplanar waveguide,
+W=0.77 mm, S=0.20 mm on 1.53 mm FR-4). Computes Z0 two ways:
+  1. closed-form conformal mapping (elliptic integrals)
+  2. 2D finite-difference Laplace solve (SciPy sparse)
+--tolerance-sweep repeats it for the worst FR-4 thickness/er/etch corners.
 """
 
 import argparse

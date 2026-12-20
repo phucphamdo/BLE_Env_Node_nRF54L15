@@ -1,11 +1,8 @@
 #!/usr/bin/env python3
 """
-CR2032 Coin-Cell Battery Lifetime & Duty-Cycle Power Budget Model
-=================================================================
-Models average current consumption and projected battery life for the
-BLE_Env_Node_nRF54L15 hardware node powered directly from an Energizer CR2032
-(nominal 3.0 V, 254 mAh capacity to 2.0 V cutoff, 85% derating factor for
-self-discharge and pulse impedance).
+Rough CR2032 battery life estimate from average current for the BLE node
+(3.0 V, 254 mAh to 2.0 V cutoff, 85% usable capacity). Average-current model only,
+it does not include pulse-current voltage drop or temperature.
 """
 
 import argparse

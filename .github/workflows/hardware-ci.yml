@@ -1,4 +1,4 @@
-name: Hardware, RF Impedance & DFM Verification
+name: CI
 
 on:
   push:
@@ -7,31 +7,28 @@ on:
     branches: [ main ]
 
 jobs:
-  rf-and-dfm-audit:
-    name: 2D FDM CPWG Corners, Power Budget, Gerber/DRC & BLE ESS Unit Tests
+  checks:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout Repository
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
 
-      - name: Set up Python 3.12
-        uses: actions/setup-python@v5
+      - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
 
-      - name: Install Scientific Computing Dependencies (NumPy & SciPy)
+      - name: Install numpy and scipy
         run: pip install numpy scipy
 
-      - name: Verify 2.4 GHz 50-Ohm CPWG Feedline & FR-4 Tolerance Corners
+      - name: RF feedline impedance
         run: python tools/rf_cpwg_verifier.py --width 0.77 --gap 0.20 --verify --tolerance-sweep
 
-      - name: Verify CR2032 Multi-Year Coin-Cell Power Budget
+      - name: Battery estimate
         run: python tools/cr2032_power_budget.py --verify
 
-      - name: Audit RS-274X Gerber, Excellon Drill Tools, DRC=0 & BOM Deliverables
+      - name: Fabrication files
         run: python tools/dfm_gerber_audit.py --verify
 
-      - name: Compile & Run Host C99 BLE ESS (0x181A) Production Codec Unit Tests
+      - name: ESS codec unit test
         run: |
           gcc -std=c99 -Wall -Wextra -Werror -O2 -Ifirmware/src \
             firmware/src/ess_codec.c firmware/tests/test_ess_encoder.c -o test_ess_encoder
