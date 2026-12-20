@@ -8,7 +8,7 @@ on:
 
 jobs:
   rf-and-dfm-audit:
-    name: 2D FDM CPWG Impedance, Power Budget & Gerber Audit
+    name: 2D FDM CPWG Corners, Power Budget, Gerber/DRC & BLE ESS Unit Tests
     runs-on: ubuntu-latest
     steps:
       - name: Checkout Repository
@@ -22,11 +22,16 @@ jobs:
       - name: Install Scientific Computing Dependencies (NumPy & SciPy)
         run: pip install numpy scipy
 
-      - name: Verify 2.4 GHz 50-Ohm CPWG Feedline via 2D FDM Laplace Solver
-        run: python tools/rf_cpwg_verifier.py --width 0.77 --gap 0.20 --verify
+      - name: Verify 2.4 GHz 50-Ohm CPWG Feedline & FR-4 Tolerance Corners
+        run: python tools/rf_cpwg_verifier.py --width 0.77 --gap 0.20 --verify --tolerance-sweep
 
       - name: Verify CR2032 Multi-Year Coin-Cell Power Budget
         run: python tools/cr2032_power_budget.py --verify
 
-      - name: Audit RS-274X Gerber, NC Drill, Pick-and-Place & BOM Deliverables
+      - name: Audit RS-274X Gerber, Excellon Drill Tools, DRC=0 & BOM Deliverables
         run: python tools/dfm_gerber_audit.py --verify
+
+      - name: Compile & Run Host C99 BLE ESS (0x181A) Frame Encoder Unit Tests
+        run: |
+          gcc -std=c99 -Wall -Wextra -Werror -O2 firmware/tests/test_ess_encoder.c -o test_ess_encoder
+          ./test_ess_encoder

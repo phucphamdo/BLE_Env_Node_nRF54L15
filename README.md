@@ -6,6 +6,10 @@
 [![RF](https://img.shields.io/badge/2.4_GHz_CPWG-50.18_Ω_(VSWR_1.004%3A1_via_2D_FDM_Laplace)-059669?style=flat-square)](./tools/rf_cpwg_verifier.py)
 [![Firmware](https://img.shields.io/badge/RTOS-Zephyr_%2F_nRF_Connect_SDK_(BLE_ESS_0x181A)-7C3AED?style=flat-square)](./firmware)
 
+<div align="center">
+  <img src="./assets/rf-nrf54l15-anim.svg" width="100%" alt="Live 2.4 GHz CPWG Electromagnetic Field, Smith Chart Lock & BLE 5.4 ESS Telemetry Visualizer" />
+</div>
+
 ## Abstract
 
 This repository presents the complete **custom 2-layer printed circuit board (PCB) design, 2.4 GHz RF transmission-line electromagnetic verification, DFM fabrication package, coin-cell power budget analysis, and reference Zephyr RTOS / nRF Connect SDK firmware** for an ultra-low-power **Bluetooth Low Energy (BLE) Environmental Sensor Node** built around Nordic Semiconductor's next-generation **`nRF54L15-QFAAC00`** (`QFN48 6×6 mm, 0.4 mm pitch`) SoC and Bosch Sensortec's **`BME280`** digital temperature, humidity, and barometric pressure sensor.
@@ -64,7 +68,8 @@ $$Z_0 = \frac{1}{c_0 \sqrt{C \cdot C_0}}, \qquad \varepsilon_{\mathrm{eff}} = \f
 
 For the finalized antenna feedline geometry (**$W = 0.77\,\text{mm}$, $S = 0.20\,\text{mm}$**):
 - **2D FDM Laplace Result (with Solder Mask):** **$Z_0 = 50.18\,\Omega$**, $\varepsilon_{\mathrm{eff}} = 3.045$
-- **Impedance Match to $50.0\,\Omega$:** $|\Gamma| = 0.0018$, **Return Loss $S_{11} = -54.9\,\text{dB}$**, **$\text{VSWR} = 1.004 : 1$**
+- **Impedance Match to $50.0\,\Omega$:** $|\Gamma| = 0.0018$, **Return Loss $S_{11} = -55.1\,\text{dB}$**, **$\text{VSWR} = 1.004 : 1$**
+- **FR-4 Fab Tolerance Corner Sweep (`--tolerance-sweep`):** Evaluates worst-case dielectric/etch/thickness variation across `h ∈ [1.38, 1.68] mm`, `εr ∈ [4.28, 4.73]`, `W ± 0.02 mm`, `S ∓ 0.02 mm` (asserting worst-case **VSWR `< 1.35:1`** in CI).
 
 ![2D FDM Laplace Potential Field & Z0 Cross-Verification](./report/figs/cpwg_impedance.png)
 
@@ -94,26 +99,30 @@ BLE_Env_Node_nRF54L15/
 ├── firmware/                   # Reference Zephyr RTOS / nRF Connect SDK BLE ESS (0x181A) Application
 │   ├── boards/                 # Custom Devicetree hardware overlay (P1.04/P1.05 I2C20 BME280, P2.09 LED)
 │   ├── src/main.c              # Duty-cycled BME280 sampling & BLE Environmental Sensing Service broadcaster
+│   ├── tests/test_ess_encoder.c # Host C99 unit tests for 10-byte LE UUID 0x181A frame packing (incl. sub-zero °C)
 │   ├── CMakeLists.txt
 │   └── prj.conf
+├── assets/rf-nrf54l15-anim.svg # Live 60fps SVG: CPWG E-field flux, Smith Chart lock & BLE ESS telemetry
 ├── tools/                      # Automated Python Engineering Verification Suite
-│   ├── rf_cpwg_verifier.py     # Conformal Mapping + 2D Sparse FDM Laplace CPWG Impedance Verifier
+│   ├── rf_cpwg_verifier.py     # Conformal Mapping + 2D Sparse FDM Laplace CPWG & FR-4 Corner Sweep
 │   ├── cr2032_power_budget.py  # CR2032 Coin-Cell Duty-Cycle Autonomy & Current Analyzer
-│   └── dfm_gerber_audit.py     # Automated RS-274X Gerber, Excellon Drill & BOM Deliverable Auditor
+│   └── dfm_gerber_audit.py     # RS-274X Gerber, Altium Excellon Drill (≥0.30 mm) & 0-Violation DRC Auditor
 ├── report/                     # Full Academic Technical Report in XeLaTeX (BaoCao_BLE_Env_Node.tex / .pdf)
-└── .github/workflows/          # Automated GitHub Actions Hardware/RF/DFM CI Pipeline
+├── LICENSE                     # MIT License
+└── .github/workflows/          # Automated GitHub Actions Hardware/RF/DFM/Firmware CI Pipeline
 ```
 
 ---
 
 ## Running Verification & Building Firmware
 
-### 1. Run RF Electromagnetic, Power Budget & DFM Verification Suite
+### 1. Run RF Electromagnetic Corners, Power Budget, DFM/DRC & C99 ESS Unit Tests
 ```bash
 pip install numpy scipy
-python tools/rf_cpwg_verifier.py --width 0.77 --gap 0.20 --verify
+python tools/rf_cpwg_verifier.py --width 0.77 --gap 0.20 --verify --tolerance-sweep
 python tools/cr2032_power_budget.py --verify
 python tools/dfm_gerber_audit.py --verify
+gcc -std=c99 -Wall -Wextra -Werror -O2 firmware/tests/test_ess_encoder.c -o test_ess_encoder && ./test_ess_encoder
 ```
 
 ### 2. Build Reference Zephyr / nRF Connect SDK (`v2.8+`) Firmware
@@ -122,6 +131,12 @@ west build -b nrf54l15dk/nrf54l15/cpuapp firmware -- \
   -DDTC_OVERLAY_FILE=boards/nrf54l15dk_nrf54l15_cpuapp.overlay
 west flash
 ```
+
+---
+
+## License
+
+Released under the [MIT License](./LICENSE). Copyright (c) 2026 Phạm Đỗ Hồng Phúc.
 
 ---
 

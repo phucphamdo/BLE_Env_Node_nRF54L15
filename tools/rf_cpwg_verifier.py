@@ -7,6 +7,9 @@ of the BLE_Env_Node_nRF54L15 2-layer FR-4 antenna feedline (W=0.77 mm, S=0.20 mm
 using TWO independent electromagnetic formulations:
   1. Conformal Mapping Elliptic-Integral Analytical Model (Simons / Hilberg / Gupta)
   2. 2D Finite-Difference Method (FDM) Electrostatic Laplace Solver (SciPy Sparse)
+
+Supports --tolerance-sweep to evaluate worst-case FR-4 thickness & dielectric
+manufacturing corners.
 """
 
 import argparse
@@ -127,25 +130,53 @@ def fdm_laplace_cpwg(
     return z0, eeff
 
 
+def match_metrics(z0_ohm: float):
+    gamma = abs((z0_ohm - 50.0) / (z0_ohm + 50.0))
+    s11_db = 20.0 * math.log10(max(gamma, 1e-9))
+    vswr = (1.0 + gamma) / (1.0 - gamma)
+    return gamma, s11_db, vswr
+
+
+def run_tolerance_sweep(verify: bool = False) -> int:
+    corners = [
+        ("Nominal (Typ Fab)",  0.77, 0.20, 1.53, 4.50),
+        ("Low-Z Corner (+tol)", 0.79, 0.18, 1.38, 4.73),
+        ("High-Z Corner (-tol)", 0.75, 0.22, 1.68, 4.28),
+    ]
+    print("\n=== FR-4 Manufacturing Tolerance Corner Sweep (2D FDM Laplace, w/ Solder Mask) ===")
+    print(f"{'Corner Case':<22} | {'W (mm)':>6} | {'S (mm)':>6} | {'h (mm)':>6} | {'er':>4} | {'Z0 (Ohm)':>8} | {'eps_eff':>7} | {'S11 (dB)':>8} | {'VSWR':>7}")
+    print("-" * 101)
+    worst_vswr = 1.0
+    for label, w, s, h, er in corners:
+        z0, eeff = fdm_laplace_cpwg(w_mm=w, s_mm=s, h_mm=h, er=er, mask=True)
+        _, s11_db, vswr = match_metrics(z0)
+        worst_vswr = max(worst_vswr, vswr)
+        print(f"{label:<22} | {w:>6.2f} | {s:>6.2f} | {h:>6.2f} | {er:>4.2f} | {z0:>8.2f} | {eeff:>7.3f} | {s11_db:>8.1f} | {vswr:>5.3f}:1")
+
+    if verify:
+        if worst_vswr >= 1.35:
+            print(f"FAIL: Worst-case corner VSWR {worst_vswr:.3f}:1 >= 1.35:1!", file=sys.stderr)
+            return 1
+        print(f"PASS: Worst-case manufacturing corner VSWR = {worst_vswr:.3f}:1 (< 1.35:1 target).")
+    return 0
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="2.4 GHz CPWG RF Transmission Line Verification")
     parser.add_argument("--width", type=float, default=0.77, help="Signal trace width W in mm (default: 0.77)")
     parser.add_argument("--gap", type=float, default=0.20, help="Coplanar ground gap S in mm (default: 0.20)")
     parser.add_argument("--verify", action="store_true", help="Assert target 50-Ohm impedance compliance for CI")
+    parser.add_argument("--tolerance-sweep", action="store_true", help="Run 2D FDM FR-4 manufacturing corner sweep")
     args = parser.parse_args()
 
-    z0_thin, z0_thick, eeff_ana = analytical_cpwg(args.width, args.gap)
+    z0_thin, z0_thick, _ = analytical_cpwg(args.width, args.gap)
     z0_fdm, eeff_fdm = fdm_laplace_cpwg(w_mm=args.width, s_mm=args.gap, mask=True)
+    gamma, s11_db, vswr = match_metrics(z0_fdm)
 
     print("=== 2.4 GHz CPWG RF Feedline Impedance Report ===")
     print(f"Geometry          : W = {args.width:.2f} mm, S = {args.gap:.2f} mm, h = 1.53 mm (FR-4 er=4.5, 1 oz Cu)")
     print(f"Analytical Bounds : [{z0_thick:.2f}, {z0_thin:.2f}] Ohm (Conformal Mapping w/ Gupta thickness)")
     print(f"2D FDM Laplace    : Z0 = {z0_fdm:.2f} Ohm | eps_eff = {eeff_fdm:.3f} (with 20 um solder mask er=3.8)")
-
-    # Calculate return loss S11 relative to 50 Ohm
-    gamma = abs((z0_fdm - 50.0) / (z0_fdm + 50.0))
-    s11_db = 20.0 * math.log10(max(gamma, 1e-9))
-    vswr = (1.0 + gamma) / (1.0 - gamma)
     print(f"50-Ohm Match      : |Gamma| = {gamma:.4f} | Return Loss S11 = {s11_db:.1f} dB | VSWR = {vswr:.3f}:1")
 
     if args.verify:
@@ -153,6 +184,12 @@ def main() -> int:
             print(f"FAIL: Z0 = {z0_fdm:.2f} Ohm deviates > 2.5 Ohm from 50.0 Ohm target!", file=sys.stderr)
             return 1
         print("PASS: RF CPWG feedline meets 50-Ohm characteristic impedance specification (VSWR < 1.10).")
+
+    if args.tolerance_sweep:
+        rc = run_tolerance_sweep(verify=args.verify)
+        if rc != 0:
+            return rc
+
     return 0
 
 
