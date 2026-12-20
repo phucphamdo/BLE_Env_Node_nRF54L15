@@ -15,7 +15,8 @@
 #include <zephyr/drivers/sensor.h>
 #include <zephyr/bluetooth/bluetooth.h>
 #include <zephyr/bluetooth/uuid.h>
-#include <zephyr/sys/byteorder.h>
+
+#include "ess_codec.h"
 
 #define ADV_UPDATE_INTERVAL_SEC  10
 
@@ -28,7 +29,7 @@ static const struct device *const bme280_dev = DEVICE_DT_GET(DT_ALIAS(env_sensor
  *   [4..5] Humidity in 0.01 %RH (uint16_t)
  *   [6..9] Pressure in 0.1 Pa (uint32_t)
  */
-static uint8_t ess_service_data[10] = { 0x1A, 0x18, 0 };
+static uint8_t ess_service_data[ESS_FRAME_SIZE] = { 0x1A, 0x18, 0 };
 
 static const struct bt_data ad[] = {
     BT_DATA_BYTES(BT_DATA_FLAGS, (BT_LE_AD_GENERAL | BT_LE_AD_NO_BREDR)),
@@ -47,14 +48,10 @@ static void sample_bme280_and_encode(void)
     sensor_channel_get(bme280_dev, SENSOR_CHAN_HUMIDITY, &hum);
     sensor_channel_get(bme280_dev, SENSOR_CHAN_PRESS, &press);
 
-    int16_t temp_centi = (int16_t)(temp.val1 * 100 + temp.val2 / 10000);
-    uint16_t hum_centi = (uint16_t)(hum.val1 * 100 + hum.val2 / 10000);
-    /* Zephyr BME280 reports pressure in kPa -> convert to 0.1 Pa (x10000) */
-    uint32_t press_deci_pa = (uint32_t)(press.val1 * 10000 + press.val2 / 100);
-
-    sys_put_le16((uint16_t)temp_centi, &ess_service_data[2]);
-    sys_put_le16(hum_centi, &ess_service_data[4]);
-    sys_put_le32(press_deci_pa, &ess_service_data[6]);
+    ess_encode_frame(ess_service_data,
+                     temp.val1, temp.val2,
+                     hum.val1, hum.val2,
+                     press.val1, press.val2);
 }
 
 int main(void)

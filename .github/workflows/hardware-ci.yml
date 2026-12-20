@@ -31,7 +31,8 @@ jobs:
       - name: Audit RS-274X Gerber, Excellon Drill Tools, DRC=0 & BOM Deliverables
         run: python tools/dfm_gerber_audit.py --verify
 
-      - name: Compile & Run Host C99 BLE ESS (0x181A) Frame Encoder Unit Tests
+      - name: Compile & Run Host C99 BLE ESS (0x181A) Production Codec Unit Tests
         run: |
-          gcc -std=c99 -Wall -Wextra -Werror -O2 firmware/tests/test_ess_encoder.c -o test_ess_encoder
+          gcc -std=c99 -Wall -Wextra -Werror -O2 -Ifirmware/src \
+            firmware/src/ess_codec.c firmware/tests/test_ess_encoder.c -o test_ess_encoder
           ./test_ess_encoder

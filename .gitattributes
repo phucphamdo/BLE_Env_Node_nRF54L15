@@ -1,0 +1,4 @@
+report/** linguist-documentation
+03_PCB_Design/** linguist-vendored
+02_Libraries/** linguist-vendored
+04_Outputs/** linguist-generated

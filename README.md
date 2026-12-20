@@ -85,6 +85,8 @@ Modeled for an **Energizer CR2032 (`3.0 V`, `254 mAh` to `2.0 V` cutoff, `0.85` 
 | **Balanced Default (`firmware/`)** | **`1.00 s`** | **`10.0 s`** | **`5.42 µA`** | **`4.54 years`** |
 | **Ultra-Low-Power Archive** | `2.50 s` | `60.0 s` | `2.79 µA` | `8.83 years` |
 
+> **Coin-Cell Physics & Bring-Up Note:** The autonomy table models average steady-state current against a `0.85` usable capacity factor. On physical `CR2032` cells (`~15–30 Ω` typical internal resistance, rising sharply below `0 °C` or near end-of-life), `4–6 mA` BLE TX bursts induce transient IR voltage droop; bulk decoupling capacitance (`C13`/`C14`) is placed near `VDD_nRF` to buffer peak TX pulse currents. The Zephyr RTOS application in `firmware/` is a **hardware-matched reference firmware architecture** whose portable `ess_codec.c` encoder/decoder is CI-verified on host GCC; full RF/VNA `S11` measurement and on-board `west flash` bring-up remain pending PCB fabrication.
+
 ---
 
 ## Repository Organization
@@ -98,8 +100,9 @@ BLE_Env_Node_nRF54L15/
 ├── 04_Outputs/                 # 3D Mechanical Renders (3D-top.png, 3D-bottom.png) & Master BOM (.xlsx)
 ├── firmware/                   # Reference Zephyr RTOS / nRF Connect SDK BLE ESS (0x181A) Application
 │   ├── boards/                 # Custom Devicetree hardware overlay (P1.04/P1.05 I2C20 BME280, P2.09 LED)
+│   ├── src/ess_codec.h/.c      # Portable C99 BLE ESS (0x181A) encoder/decoder shared by firmware & tests
 │   ├── src/main.c              # Duty-cycled BME280 sampling & BLE Environmental Sensing Service broadcaster
-│   ├── tests/test_ess_encoder.c # Host C99 unit tests for 10-byte LE UUID 0x181A frame packing (incl. sub-zero °C)
+│   ├── tests/test_ess_encoder.c # Host C99 unit tests linking production src/ess_codec.c directly
 │   ├── CMakeLists.txt
 │   └── prj.conf
 ├── assets/rf-nrf54l15-anim.svg # Live 60fps SVG: CPWG E-field flux, Smith Chart lock & BLE ESS telemetry
@@ -107,7 +110,7 @@ BLE_Env_Node_nRF54L15/
 │   ├── rf_cpwg_verifier.py     # Conformal Mapping + 2D Sparse FDM Laplace CPWG & FR-4 Corner Sweep
 │   ├── cr2032_power_budget.py  # CR2032 Coin-Cell Duty-Cycle Autonomy & Current Analyzer
 │   └── dfm_gerber_audit.py     # RS-274X Gerber, Altium Excellon Drill (≥0.30 mm) & 0-Violation DRC Auditor
-├── report/                     # Full Academic Technical Report in XeLaTeX (BaoCao_BLE_Env_Node.tex / .pdf)
+├── report/                     # XeLaTeX technical report (BaoCao_BLE_Env_Node.tex/.pdf) & Project Spec PDF
 ├── LICENSE                     # MIT License
 └── .github/workflows/          # Automated GitHub Actions Hardware/RF/DFM/Firmware CI Pipeline
 ```
@@ -122,7 +125,7 @@ pip install numpy scipy
 python tools/rf_cpwg_verifier.py --width 0.77 --gap 0.20 --verify --tolerance-sweep
 python tools/cr2032_power_budget.py --verify
 python tools/dfm_gerber_audit.py --verify
-gcc -std=c99 -Wall -Wextra -Werror -O2 firmware/tests/test_ess_encoder.c -o test_ess_encoder && ./test_ess_encoder
+gcc -std=c99 -Wall -Wextra -Werror -O2 -Ifirmware/src firmware/src/ess_codec.c firmware/tests/test_ess_encoder.c -o test_ess_encoder && ./test_ess_encoder
 ```
 
 ### 2. Build Reference Zephyr / nRF Connect SDK (`v2.8+`) Firmware
